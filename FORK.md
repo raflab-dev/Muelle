@@ -28,3 +28,13 @@ Requisitos: Rust stable (MSVC), Visual Studio Build Tools (C++), Node 24, pnpm 1
     cd apps/settings && pnpm install --frozen-lockfile && pnpm build && cd ../..
     cargo build --release
     # binarios: target/release/muelle.exe y muelle-settings.exe
+
+## Build sin instalar nada (GitHub Actions)
+
+Cada push a `main` corre el workflow **Build** y deja el artifact
+`muelle-portable-<sha>` (30 días): `muelle.exe`, `muelle-settings.exe` y
+`SHA256SUMS.txt`. Bájalo desde la pestaña Actions → el run → Artifacts,
+descomprime en una carpeta fija (ej. `C:\Tools\Muelle`) y corre `muelle.exe`.
+También se puede lanzar a mano: Actions → Build → Run workflow.
+
+Los binarios no están firmados: SmartScreen pedirá "Más información → Ejecutar de todas formas".

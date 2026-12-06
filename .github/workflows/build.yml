@@ -1,0 +1,53 @@
+name: Build
+
+# raflab fork: portable, unsigned Windows build on every push to main.
+# Download "muelle-portable" from the run's Artifacts, unzip, run muelle.exe.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: apps/settings/pnpm-lock.yaml
+      - uses: Swatinem/rust-cache@v2
+
+      # The settings app embeds its built front end at compile time.
+      - name: Build settings UI
+        working-directory: apps/settings
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build
+
+      - name: Build release binaries
+        run: cargo build --release -p muelle -p muelle-settings
+
+      - name: Stage portable folder
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force portable | Out-Null
+          Copy-Item target/release/muelle.exe, target/release/muelle-settings.exe portable/
+          Copy-Item FORK.md, LICENSE portable/
+          Get-FileHash portable/*.exe -Algorithm SHA256 |
+            ForEach-Object { "$($_.Hash)  $(Split-Path $_.Path -Leaf)" } |
+            Set-Content portable/SHA256SUMS.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: muelle-portable-${{ github.sha }}
+          path: portable/
+          if-no-files-found: error
+          retention-days: 30
