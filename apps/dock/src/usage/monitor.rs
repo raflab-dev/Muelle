@@ -277,6 +277,9 @@ pub(super) fn merge(previous: &mut ProviderUsage, fetched: ProviderUsage) {
 }
 
 pub(super) fn fetch_all() -> Snapshot {
+    if super::clients::AI_USAGE_DISABLED {
+        return Snapshot::default();
+    }
     let Ok(client) = Client::builder().timeout(Duration::from_secs(6)).build() else {
         return unavailable_snapshot();
     };

@@ -26,7 +26,14 @@ pub(super) struct ActiveClients {
 /// Only show a provider while its local client is running. A stored login by
 /// itself does not imply the client is in use. Walks every process: call it
 /// off the UI thread (see `Monitor::active`).
+/// raflab fork: the AI usage island is compiled out at runtime. No process
+/// scan, no credential files read, no provider requests, whatever the config says.
+pub(super) const AI_USAGE_DISABLED: bool = true;
+
 pub(super) fn active_clients() -> ActiveClients {
+    if AI_USAGE_DISABLED {
+        return ActiveClients::default();
+    }
     // SAFETY: The snapshot handle is closed before this function returns.
     let Ok(snapshot) = (unsafe { CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0) }) else {
         return ActiveClients::default();

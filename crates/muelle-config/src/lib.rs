@@ -594,7 +594,8 @@ impl Default for Config {
             menu_bar: true,
             menu_bar_auto_hide: false,
             menu_bar_smart_hide: false,
-            ai_usage: true,
+            // raflab fork: off by default, never reads AI credentials.
+            ai_usage: false,
             menu_bar_music: true,
             menu_bar_music_visualizer: false,
             menu_bar_island_style: IslandStyle::Notch,
@@ -619,8 +620,9 @@ impl Default for Config {
             mascot_character: MascotCharacter::Santa,
             mascot_always_visible: true,
             mascot_break_reminder: false,
-            check_updates: true,
-            auto_update: true,
+            // raflab fork: never contact upstream releases.
+            check_updates: false,
+            auto_update: false,
             language: Language::Auto,
             appearance: Appearance::Auto,
             menu_bar_appearance: None,
@@ -1296,10 +1298,10 @@ mod tests {
         let config = load(&path).ok().flatten().unwrap_or_default();
         assert_eq!(config.icon_size, 56);
         assert!(config.show_indicators && config.show_recents && config.bounce_on_open);
-        assert!(config.check_updates);
-        // Files from before automatic updates get them, like new installs.
-        assert!(config.auto_update);
-        assert!(config.ai_usage);
+        // raflab fork: updates and AI usage are off by default.
+        assert!(!config.check_updates);
+        assert!(!config.auto_update);
+        assert!(!config.ai_usage);
         assert!(config.menu_bar_music);
         assert!(!config.accessory_battery);
         assert!(!config.show_minimized);

@@ -486,6 +486,9 @@ pub fn run() -> Result<()> {
     Ok(())
 }
 
+/// raflab fork: updates come only from builds of this fork, by hand.
+const UPDATES_DISABLED: bool = true;
+
 impl App {
     /// Aims the update timer at the next look: a day after the last one,
     /// which survives restarts, and never sooner than two minutes after the
@@ -493,7 +496,7 @@ impl App {
     pub(super) fn schedule_update(&self) {
         // SAFETY: Timers on our own window; setting one again replaces it.
         unsafe {
-            if !self.config.check_updates || !self.config.auto_update {
+            if UPDATES_DISABLED || !self.config.check_updates || !self.config.auto_update {
                 let _ = KillTimer(Some(self.input), UPDATE_TIMER);
                 return;
             }
@@ -520,7 +523,7 @@ impl App {
         unsafe {
             let _ = KillTimer(Some(self.input), UPDATE_TIMER);
         }
-        if !self.config.check_updates || !self.config.auto_update {
+        if UPDATES_DISABLED || !self.config.check_updates || !self.config.auto_update {
             return;
         }
         // Installing restarts the dock: not in the middle of a game.

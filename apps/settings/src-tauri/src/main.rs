@@ -196,6 +196,9 @@ async fn set_autostart(enabled: bool) -> Result<(), String> {
     .map_err(|error| error.to_string())?
 }
 
+/// raflab fork: never contact upstream GitHub Releases for updates.
+const UPDATES_DISABLED: bool = true;
+
 /// The update found by the last check, kept until the user installs it.
 #[derive(Default)]
 struct PendingUpdate(Mutex<Option<Update>>);
@@ -207,6 +210,9 @@ async fn check_update(
     app: tauri::AppHandle,
     pending: State<'_, PendingUpdate>,
 ) -> Result<Option<UpdateInfo>, String> {
+    if UPDATES_DISABLED {
+        return Ok(None);
+    }
     let update = app
         .updater()
         .map_err(|error| error.to_string())?
@@ -307,6 +313,9 @@ async fn install_update(
     app: tauri::AppHandle,
     pending: State<'_, PendingUpdate>,
 ) -> Result<(), String> {
+    if UPDATES_DISABLED {
+        return Err("updates are disabled in this fork".into());
+    }
     // Cloned, not taken: if the download fails the user can try again.
     let update = pending
         .0
@@ -335,7 +344,7 @@ const UPDATE_ARG: &str = "--update";
 /// there is nothing to do or anything fails: the next try is tomorrow.
 async fn update_in_background(app: AppHandle) {
     let config = get_config();
-    let allowed = config.check_updates && config.auto_update;
+    let allowed = !UPDATES_DISABLED && config.check_updates && config.auto_update;
     let found = match app.updater_builder().timeout(Duration::from_secs(60)) {
         // The installer starts the dock again; this app need not come back.
         builder if allowed => match builder.restart_after_install(false).build() {
